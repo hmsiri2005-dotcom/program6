@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L-Chain | Decentralized Land Registry</title>
+    <meta name="description" content="High-density blockchain land registration and audit platform.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet GIS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<!-- ── Top Nav ── -->
+<nav>
+    <div class="logo"><i class="fas fa-cubes"></i> L-Chain</div>
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+        <div class="nav-pill">
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">Home</a>
+            <a href="#" onclick="if(window.openVerify){openVerify();}else{window.location='{{ url_for('verify_property') }}';}return false;" class="{{ 'active' if request.endpoint == 'verify_property' else '' }}">Verify</a>
+            {% if session.user %}
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Registry</a>
+            <a href="#" onclick="if(window.openSettings){openSettings();}else{window.location='{{ url_for('settings') }}';}return false;" class="{{ 'active' if request.endpoint == 'settings' else '' }}">Settings</a>
+            {% endif %}
+        </div>
+        <a href="#" onclick="startLChainTour(); return false;" style="color:var(--primary); font-size:0.8rem; padding:0.3rem 0.5rem;">
+            <i class="fas fa-lightbulb"></i>
+        </a>
+        {% if session.user %}
+            <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- ── Tour Overlay ── -->
+<div id="tourOverlay" class="tour-overlay"></div>
+<div id="tourPopover" class="tour-popover">
+    <h4 id="tourTitle" class="tour-title"></h4>
+    <p id="tourDesc" class="tour-desc"></p>
+    <div class="tour-footer">
+        <div id="tourDots" class="tour-dots"></div>
+        <div style="display:flex; gap:6px;">
+            <button onclick="LChainTour.skip()" class="btn btn-ghost btn-sm">Skip</button>
+            <button id="tourNextBtn" onclick="LChainTour.next()" class="btn btn-primary btn-sm">Next</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Toast Container ── -->
+<div id="toast-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="toast-v3 t-{{ category }} animate-fade">
+                <i class="t-icon fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' if category == 'danger' else 'fa-info-circle' }}"></i>
+                <span class="t-msg">{{ message }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<div id="page-root">
+{% block content %}{% endblock %}
+</div>
+
+<script>
+// ── Tour Engine ──
+const LChainTour = {
+    currentStep: 0, steps: [],
+    globalSteps: [
+        { target: '.logo', title: 'L-Chain Platform', desc: 'Secure decentralized land registry on blockchain.', pos: 'bottom' },
+        { target: '.nav-pill', title: 'System Modules', desc: 'Switch between Registry, Audit, and Security hubs.', pos: 'bottom' }
+    ],
+    getPageSteps() {
+        const p = window.location.pathname;
+        if (p === '/' || p.endsWith('index')) return [
+            { target: '.logo', title: 'Blockchain Registry', desc: 'Every record is immutable & cryptographically signed.', pos: 'bottom' },
+            { target: '#search-preview', title: 'Live Ledger', desc: 'Real-time property transactions as they are mined.', pos: 'left' },
+            { target: '.step-box', title: 'Process Flow', desc: 'From KYC to Tokenization in 5 simple steps.', pos: 'top' },
+            { target: '.cta-block', title: 'Get Started', desc: 'Register as a Seller or Buyer to begin.', pos: 'top' },
+        ];
+        if (p.includes('dashboard')) return [
+            { target: '.kpi-strip',  title: 'Protocol Metrics', desc: 'Live stats from the L-Chain decentralized ledger.', pos: 'bottom' },
+            { target: '#tour-assets', title: 'Asset Processing', desc: 'Manage and track your blockchain-verified property titles.', pos: 'bottom' },
+            { target: '#tour-admin',  title: 'Gov Admin Console', desc: 'Official gateway for approving state-wide registration requests.', pos: 'bottom' },
+            { target: '#tour-market', title: 'Discovery Hub', desc: 'Browse all verified properties available for mutation.', pos: 'bottom' },
+            { target: '.sidebar-l',   title: 'System Pipeline', desc: 'Track your assets through the 11-step audit pipeline.', pos: 'right' },
+        ];
+        if (p.includes('verify')) return [
+            { target: '#tour-search-type', title: 'Ledger Lookup', desc: 'Search by PID, Survey No, or Geographic Location.', pos: 'bottom' },
+            { target: '#tour-history',     title: 'Mutation History', desc: 'Full ownership chain from origin to current holder.', pos: 'top' },
+            { target: '#tour-doc-verify',  title: 'Hash Audit', desc: 'Verify physical documents against SHA-256 fingerprints.', pos: 'left' },
+        ];
+        if (p.includes('settings')) return [
+            { target: '#tour-profile',    title: 'Identity Binding', desc: 'Aadhaar & PAN cryptographically linked to your ledger ID.', pos: 'right' },
+            { target: '#tour-biometrics', title: 'Biometric Stack', desc: 'Hardware-backed Face ID & Fingerprint 2FA.', pos: 'bottom' },
+            { target: '.sidebar-r',       title: 'Audit Logs', desc: 'Track all successful & failed auth attempts in real-time.', pos: 'left' },
+        ];
+        return this.globalSteps;
+    },
+    start() {
+        this.steps = this.getPageSteps().filter(s => document.querySelector(s.target));
+        if (!this.steps.length) this.steps = this.globalSteps;
+        this.currentStep = 0;
+        document.getElementById('tourOverlay').style.display = 'block';
+        this.showStep();
+    },
+    showStep() {
+        const step = this.steps[this.currentStep];
+        const el   = document.querySelector(step.target);
+        const pop  = document.getElementById('tourPopover');
+        
+        document.querySelectorAll('.tour-highlight').forEach(e => e.classList.remove('tour-highlight'));
+        if (!el) { this.next(); return; }
+        
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        setTimeout(() => {
+            el.classList.add('tour-highlight');
+            pop.style.display = 'block';
+            
+            // Apply arrow class
+            pop.className = 'tour-popover pos-' + (step.pos || 'bottom');
+            
+            const r = el.getBoundingClientRect(), pw = 300;
+            let top = r.bottom + 14, left = r.left + r.width/2 - pw/2;
+            
+            if (step.pos === 'top')   { top  = r.top - pop.offsetHeight - 14; }
+            else if (step.pos === 'left')  { top  = r.top + r.height/2 - pop.offsetHeight/2; left = r.left - pw - 14; }
+            else if (step.pos === 'right') { top  = r.top + r.height/2 - pop.offsetHeight/2; left = r.right + 14; }
+            
+            left = Math.max(10, Math.min(left, window.innerWidth - pw - 10));
+            top  = Math.max(54, Math.min(top, window.innerHeight - pop.offsetHeight - 10));
+            
+            pop.style.top  = top + 'px';
+            pop.style.left = left + 'px';
+            
+            document.getElementById('tourTitle').innerHTML = '<i class="fas fa-info-circle" style="color:var(--primary); margin-right:5px;"></i> ' + step.title;
+            document.getElementById('tourDesc').innerText  = step.desc;
+            
+            const dots = document.getElementById('tourDots');
+            dots.innerHTML = '';
+            this.steps.forEach((_, i) => {
+                const d = document.createElement('div');
+                d.className = 'tour-dot' + (i === this.currentStep ? ' active' : '');
+                dots.appendChild(d);
+            });
+            
+            document.getElementById('tourNextBtn').innerHTML = this.currentStep === this.steps.length - 1 
+                ? 'Finish <i class="fas fa-check"></i>' 
+                : 'Next <i class="fas fa-arrow-right"></i>';
+        }, 400);
+    },
+    next()  { if (++this.currentStep < this.steps.length) this.showStep(); else this.close(); },
+    skip()  { this.close(); },
+    close() {
+        document.getElementById('tourOverlay').style.display = 'none';
+        document.getElementById('tourPopover').style.display = 'none';
+        document.querySelectorAll('.tour-highlight').forEach(e => e.classList.remove('tour-highlight'));
+    }
+};
+function startLChainTour() { LChainTour.start(); }
+
+// ── Toast auto-dismiss ──
+setTimeout(() => {
+    document.querySelectorAll('.toast-v3').forEach(t => { t.style.opacity = '0'; });
+    setTimeout(() => document.querySelectorAll('.toast-v3').forEach(t => t.remove()), 600);
+}, 5000);
+</script>
+</body>
+</html>

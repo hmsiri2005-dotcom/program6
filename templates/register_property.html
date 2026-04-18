@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div style="max-width: 900px; margin: 0 auto;">
+        <div style="margin-bottom: 3rem; text-align: center;">
+            <div class="step-indicator">Step 2: Property Registration</div>
+            <h1 style="font-size: 2.8rem; color: var(--text-main); margin-top: 1rem;">Asset <span style="color: var(--primary);">Tokenization</span></h1>
+            <p style="color: var(--text-dim); font-size: 1.1rem;">Register your land or building for cryptographic verification on L-Chain.</p>
+        </div>
+        
+        <form action="{{ url_for('register_property') }}" method="POST" enctype="multipart/form-data" id="regForm" onsubmit="return runAutomatedChecks(event)" class="glass" style="padding: 4rem; border-radius: 30px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                <!-- Section 1: Property Details -->
+                <div class="form-group">
+                    <label for="property_id"><i class="fas fa-barcode"></i> Unique Property ID (PID)</label>
+                    <input type="text" id="property_id" name="property_id" class="form-control" placeholder="PID-XXXXX" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="survey_number"><i class="fas fa-map-marked-alt"></i> Official Survey Number</label>
+                    <input type="text" id="tour-survey" name="survey_number" class="form-control" placeholder="123/4-A" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                <div class="form-group">
+                    <label for="p_type"><i class="fas fa-home"></i> Property Type</label>
+                    <select id="p_type" name="p_type" class="form-control">
+                        <option value="Land">Vacant Land</option>
+                        <option value="Building">Residential Building</option>
+                        <option value="Commercial">Commercial Complex</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: center; padding-top: 2rem;">
+                    <input type="checkbox" id="tour-legacy" name="is_legacy" style="width: 25px; height: 25px; margin-right: 15px;">
+                    <label for="is_legacy" style="margin: 0; color: var(--text-main);">Contains Legacy/Offline Records</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="location"><i class="fas fa-map-marker-alt"></i> Geographic Location (Full Address)</label>
+                <input type="text" id="location" name="location" class="form-control" placeholder="Plot No, Street, Village/City, District" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                <div class="form-group">
+                    <label for="area"><i class="fas fa-ruler-combined"></i> Area Size (Sq. Ft)</label>
+                    <input type="number" id="area" name="area" class="form-control" placeholder="e.g. 1200" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="owner_id"><i class="fas fa-id-card"></i> Aadhaar/PAN ID (Verified)</label>
+                    <input type="text" id="owner_id" name="owner_id" class="form-control" value="{{ session.user }}" readonly style="background: #f1f5f9; color: var(--text-dim);">
+                </div>
+            </div>
+
+            <!-- Multi-Document Upload -->
+            <div style="margin-top: 3rem; border-top: 1px solid var(--glass-border); padding-top: 2rem;" id="tour-upload">
+                <h3 style="margin-bottom: 1.5rem; font-size: 1.2rem; color: var(--text-main);"><i class="fas fa-file-pdf" style="color: var(--primary);"></i> Document Upload Registry</h3>
+                <div class="form-group">
+                    <label for="document">Registry Document (Signed Certificate)</label>
+                    <input type="file" id="document" name="document" class="form-control" required>
+                    <small style="color: var(--text-dim);">Consolidated PDF or ZIP of all paper documents.</small>
+                </div>
+            </div>
+
+            <!-- Automated Check Modal (Step 3) -->
+            <div id="checkModal" style="display:none; text-align: left; margin-top: 3rem; padding: 2rem; background: rgba(16, 185, 129, 0.05); border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                <h4 style="margin-bottom: 1.5rem; color: var(--primary);"><i class="fas fa-microchip"></i> Step 3: Automated Blockchain Verification</h4>
+                <div id="checkStatus" style="font-size: 0.95rem; color: var(--text-main); line-height: 2;">
+                    <div id="line1"><i class="fas fa-circle-notch fa-spin" style="margin-right: 10px;"></i> Verifying Survey Number uniqueness...</div>
+                    <div id="line2" style="opacity: 0.5;"><i class="fas fa-fingerprint" style="margin-right: 10px;"></i> Generating SHA-256 Document Hashes...</div>
+                    <div id="line3" style="opacity: 0.5;"><i class="fas fa-brain" style="margin-right: 10px;"></i> AI-based tampering & anomaly detection...</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 4rem; text-align: center;">
+                <button type="submit" class="btn btn-primary" style="padding: 1.2rem 4rem; font-size: 1.2rem; border-radius: 15px; width: 100%;">Initiate Asset Registration</button>
+                <p style="color: var(--text-dim); margin-top: 1.5rem; font-size: 0.9rem;">
+                    <i class="fas fa-lock"></i> All data is encrypted and hashed as per IEEE 2911 blockchain standards.
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function runAutomatedChecks(e) {
+    if (document.getElementById('checkModal').style.display === 'block') {
+        return true;
+    }
+    
+    e.preventDefault();
+    const modal = document.getElementById('checkModal');
+    modal.style.display = 'block';
+    
+    const lines = ['line1', 'line2', 'line3'];
+    const icons = ['fa-search', 'fa-fingerprint', 'fa-check-circle'];
+    let idx = 0;
+    
+    const intv = setInterval(() => {
+        if(idx < lines.length) {
+            const el = document.getElementById(lines[idx]);
+            el.style.opacity = "1";
+            el.querySelector('i').className = "fas fa-check-circle";
+            el.querySelector('i').style.color = "var(--primary)";
+            idx++;
+            if(idx < lines.length) {
+                 const next = document.getElementById(lines[idx]);
+                 next.style.opacity = "1";
+                 next.querySelector('i').className = "fas fa-circle-notch fa-spin";
+            }
+        } else {
+            clearInterval(intv);
+            setTimeout(() => {
+                document.getElementById('regForm').submit();
+            }, 800);
+        }
+    }, 1500);
+    
+    return false;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.mfa-shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - var(--nav-h));
+}
+/* Left — dark branding panel */
+.mfa-brand {
+  background: #0f172a;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.mfa-brand::before {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16,185,129,.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+}
+.mfa-brand .brand-logo { display:flex; align-items:center; gap:0.6rem; margin-bottom:3rem; }
+.mfa-brand .brand-logo i { font-size:1.3rem; color:var(--primary); }
+.mfa-brand .brand-logo span { font-family:'Outfit',sans-serif; font-size:1.1rem; font-weight:800; color:white; }
+.mfa-brand h2 { font-family:'Outfit',sans-serif; font-size:2rem; font-weight:800; color:white; line-height:1.2; margin-bottom:1rem; }
+.mfa-brand h2 .hi { color:var(--primary); }
+.mfa-brand p { font-size:0.85rem; color:rgba(255,255,255,.45); line-height:1.65; max-width:340px; margin-bottom:2rem; }
+
+.security-log {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 8px;
+  padding: 1rem;
+}
+.sl-title { font-size:0.65rem; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:1px; margin-bottom:0.75rem; display:flex; justify-content:space-between; }
+.sl-item { display:flex; gap:0.75rem; font-size:0.75rem; margin-bottom:0.6rem; }
+.sl-item i { color:var(--primary); margin-top:2px; }
+.sl-item .sl-txt { color:rgba(255,255,255,.7); }
+.sl-item .sl-time { color:rgba(255,255,255,.3); margin-left:auto; font-size:0.65rem; }
+
+/* Right — verification panel */
+.mfa-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 2rem;
+}
+.mfa-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 420px;
+}
+.mfa-badge { display:inline-flex; align-items:center; gap:5px; background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.18); color:var(--primary); border-radius:20px; padding:0.22rem 0.7rem; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.6px; margin-bottom:1rem; }
+.mfa-title { font-family:'Outfit',sans-serif; font-size:1.4rem; font-weight:800; color:var(--text); margin-bottom:0.25rem; }
+.mfa-sub { font-size:0.78rem; color:var(--muted); margin-bottom:1.5rem; }
+
+.method-tabs { display:flex; background:var(--bg); padding:3px; border-radius:8px; gap:3px; margin-bottom:1.5rem; }
+.tab-btn { flex:1; padding:0.5rem; border:none; background:none; color:var(--muted); font-size:0.78rem; font-weight:600; cursor:pointer; border-radius:6px; transition:all .15s; }
+.tab-btn.active { background:var(--surface); color:var(--primary); box-shadow:0 2px 6px rgba(0,0,0,.06); }
+.tab-btn i { margin-right:5px; }
+
+.scanner-box { 
+  width:140px; height:140px; border-radius:50%; margin:1rem auto;
+  border:2px solid rgba(16,185,129,.15); position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.scanner-box video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; opacity:0; transition:opacity .4s; }
+.scanner-box .scan-ring { position:absolute; inset:0; border:3px solid transparent; border-radius:50%; z-index:10; }
+.scanning .scan-ring { border-top-color:var(--primary); border-bottom-color:var(--primary); animation: rotate 1.5s linear infinite; }
+@keyframes rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.scanner-box i { font-size:2.8rem; color:rgba(16,185,129,.2); position:relative; z-index:2; }
+.scan-line { position:absolute; height:2px; width:80%; background:var(--primary); box-shadow:0 0 10px var(--primary); left:10%; top:0; z-index:15; display:none; }
+.scanning .scan-line { display:block; animation: mfa-scan 2s linear infinite; }
+@keyframes mfa-scan { 0%{top:10%} 100%{top:90%} }
+
+.otp-field {
+  text-align:center; font-size:1.6rem; font-family:'JetBrains Mono',monospace;
+  letter-spacing:0.8rem; padding:0.6rem; font-weight:800; border:1px solid var(--border);
+  background:var(--bg); border-radius:8px; width:100%; color:var(--text); 
+}
+</style>
+
+<div class="mfa-shell animate-fade">
+  <!-- Left Panel -->
+  <div class="mfa-brand">
+    <div class="brand-logo"><i class="fas fa-cubes"></i><span>L-Chain</span></div>
+    <h2>Multi-Factor<br><span class="hi">Identity</span> Vault</h2>
+    <p>Authenticating your cryptographic session. Access to property deeds requires a hardware-backed biometric match or an authorized mobile token.</p>
+    
+    <div class="security-log">
+      <div class="sl-title"><span>Blockchain Audit Log</span><span>Live</span></div>
+      <div class="sl-item"><i class="fas fa-key"></i><div class="sl-txt">Password match confirmed.</div><div class="sl-time">Just now</div></div>
+      <div class="sl-item"><i class="fas fa-sms"></i><div class="sl-txt">OTP token transmitted to device.</div><div class="sl-time">1m ago</div></div>
+      <div class="sl-item" style="opacity:0.4;"><i class="fas fa-fingerprint"></i><div class="sl-txt">Waiting for biometric challenge...</div></div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="mfa-form-panel">
+    <div class="mfa-card">
+      <div class="mfa-badge"><i class="fas fa-shield-alt"></i> Step 2 of 2 — Identity</div>
+      <div class="mfa-title">MFA Verification</div>
+      <p class="mfa-sub">Secure session for <strong>{{ user.name }}</strong></p>
+
+      <!-- Tabs -->
+      <div class="method-tabs">
+        <button class="tab-btn active" id="tab-bio" onclick="showMethod('biometric')"><i class="fas fa-fingerprint"></i> Biometric</button>
+        <button class="tab-btn" id="tab-otp" onclick="showMethod('otp')"><i class="fas fa-mobile-alt"></i> OTP Code</button>
+      </div>
+
+      <!-- Biometric Method (Always Visible by default) -->
+      <div id="bio-method">
+        <div class="scanner-box" id="mfa-scanner">
+          <video id="mfa-video" autoplay playsinline></video>
+          <div class="scan-ring"></div>
+          <div class="scan-line"></div>
+          <i class="fas fa-user-shield" id="mfa-icon"></i>
+        </div>
+        <div id="mfa-status" style="text-align:center; font-size:0.75rem; color:var(--muted); margin:0.5rem 0;">
+          {% if is_first_login %}
+          <span style="color:var(--accent); font-weight:600;"><i class="fas fa-info-circle"></i> Enrollment required in Registry Settings</span>
+          {% else %}
+          DEVICE CONTEXT READY
+          {% endif %}
+        </div>
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:1rem;">
+          <button onclick="startMFA('face')" class="btn btn-primary btn-sm"><i class="fas fa-camera"></i> Verify Face</button>
+          <button onclick="startMFA('fingerprint')" class="btn btn-ghost btn-sm"><i class="fas fa-fingerprint"></i> Fingerprint</button>
+        </div>
+      </div>
+
+      <!-- OTP Method -->
+      <div id="otp-method" style="display:none;">
+        <form action="{{ url_for('login_2fa') }}" method="POST">
+          <input type="hidden" name="action" value="otp">
+          <div class="input-group" style="margin-bottom:1rem;">
+            <label style="display:block; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:0.3rem;">6-Digit Authorization Code</label>
+            <input type="text" name="otp_code" class="otp-field" maxlength="6" placeholder="••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="padding:0.55rem; font-size:0.9rem;">
+            <i class="fas fa-check-circle"></i> Authenticate Session
+          </button>
+        </form>
+        <div style="text-align:center; margin-top:0.75rem;">
+          <a href="#" onclick="location.reload();" style="font-size:0.72rem; color:var(--muted); text-decoration:none;">Didn't receive code? Resend SMS</a>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <a href="{{ url_for('login') }}" style="font-size:0.75rem; color:var(--muted); text-decoration:none;"><i class="fas fa-arrow-left"></i> Back to Password</a>
+        <div style="display:flex; align-items:center; gap:5px;"><div class="lc-live-dot"></div><span style="font-size:0.65rem; color:var(--muted);">AES-256 Encrypted</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="mfa-canvas" style="display:none;"></canvas>
+
+<script>
+let mfaStream = null;
+
+function showMethod(m) {
+  const bio = document.getElementById('bio-method'), otp = document.getElementById('otp-method');
+  const tB = document.getElementById('tab-bio'), tO = document.getElementById('tab-otp');
+  if (m === 'biometric') { bio.style.display='block'; otp.style.display='none'; tB.classList.add('active'); tO.classList.remove('active'); }
+  else { bio.style.display='none'; otp.style.display='block'; tB.classList.remove('active'); tO.classList.add('active'); }
+}
+
+async function startMFA(type) {
+  const box = document.getElementById('mfa-scanner'), status = document.getElementById('mfa-status');
+  const video = document.getElementById('mfa-video'), icon = document.getElementById('mfa-icon');
+  
+  try {
+    status.innerText = "INITIALIZING L-CHAIN VAULT...";
+    mfaStream = await navigator.mediaDevices.getUserMedia({video:true});
+    video.srcObject = mfaStream;
+    video.style.opacity = "1";
+    box.classList.add('scanning');
+    icon.className = type === 'face' ? 'fas fa-user-shield' : 'fas fa-fingerprint';
+    status.innerText = type === 'face' ? "ANALYZING SECURE FACIAL MESH..." : "CAPTURING FINGERPRINT MINUTIAE...";
+    
+    setTimeout(async () => {
+      const canvas = document.getElementById('mfa-canvas');
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const img = canvas.toDataURL('image/jpeg');
+      if(mfaStream) mfaStream.getTracks().forEach(t=>t.stop());
+      
+      const resp = await fetch('/biometric_auth_status', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({image:img, type:type})
+      });
+      const res = await resp.json();
+      if(res.status==='success') {
+        status.innerHTML = `<span style="color:var(--primary)">${res.message}</span>`;
+        setTimeout(()=> window.location.href='/dashboard', 1000);
+      } else {
+        status.innerHTML = `<span style="color:var(--danger)">${res.message}</span>`;
+        box.classList.remove('scanning');
+        video.style.opacity="0";
+      }
+    }, 2500);
+  } catch(e) { status.innerText="GATEWAY TIMEOUT: Sensor Access Required"; }
+}
+</script>
+{% endblock %}

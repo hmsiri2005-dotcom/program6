@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-shell animate-fade">
+
+  <!-- ══ LEFT SIDEBAR ══ -->
+  <aside class="sidebar-l">
+    <span class="sb-section-title">Identity Pipeline</span>
+    <div class="sb-item active">
+      <div class="sb-num">4</div>
+      <div class="sb-text">
+        <div class="sb-name">Security Hub</div>
+        <div class="sb-sub">Biometric &amp; MFA</div>
+      </div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-num">5</div>
+      <div class="sb-text">
+        <div class="sb-name">Privacy Controls</div>
+        <div class="sb-sub">Ledger Visibility</div>
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="pulse-block">
+      <div class="pb-title">SECURITY STATUS <div class="pulse-dot-anim"></div></div>
+      <div class="pb-val">HARDENED</div>
+      <div class="pb-sub">MFA Active &bull; Biometric Bound</div>
+      <div class="pb-row">
+        <div class="pb-cell"><div class="pbc-l">2FA</div><div class="pbc-v">ON</div></div>
+        <div class="pb-cell"><div class="pbc-l">Logs</div><div class="pbc-v">12</div></div>
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+    <span class="sb-section-title">Active Devices</span>
+    <div style="padding:0 0.75rem;">
+      <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;"><i class="fas fa-desktop" style="font-size:0.7rem; color:var(--primary);"></i><span style="font-size:0.72rem; font-weight:600;">Current Session</span></div>
+      <div style="display:flex; align-items:center; gap:0.5rem;"><i class="fas fa-mobile-alt" style="font-size:0.7rem; color:var(--muted);"></i><span style="font-size:0.72rem; font-weight:500; color:var(--muted);">iPhone 14 Pro</span></div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN COLUMN ══ -->
+  <main class="main-col">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+      <div>
+        <div style="font-size:1.1rem; font-weight:800; font-family:'Outfit',sans-serif;">Security Hub</div>
+        <div style="font-size:0.72rem; color:var(--muted);">Manage your L-Chain identity and biometric authentication factors.</div>
+      </div>
+      <span class="badge badge-blue"><i class="fas fa-user-shield"></i> Level 3 Auth</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem;">
+      <!-- Profile Column -->
+      <div>
+        <div class="panel" id="tour-profile" style="text-align:center; padding:1.5rem;">
+          <div style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--secondary)); margin:0 auto 0.75rem; display:flex; align-items:center; justify-content:center; color:white; font-size:1.5rem; border:3px solid var(--surface); box-shadow:0 0 0 1px var(--border);">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <div style="font-size:1rem; font-weight:800; color:var(--text); line-height:1.2;">{{ user.name }}</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.75rem;">{{ session.user }}</div>
+          <div class="badge badge-green">{{ user.role|upper }}</div>
+          
+          <div class="rs-divider"></div>
+          
+          <div style="text-align:left;">
+            <div class="label-upper" style="margin-bottom:0.4rem;">Ledger Identity</div>
+            <div class="rs-mini-cell" style="margin-bottom:0.4rem;">
+              <div class="rmc-l">Aadhaar UID</div>
+              <div class="mono" style="font-size:0.75rem;">{{ user.aadhaar[:4] }} XXXX {{ user.aadhaar[-4:] }}</div>
+            </div>
+            <div class="rs-mini-cell">
+              <div class="rmc-l">PAN Number</div>
+              <div class="mono" style="font-size:0.75rem;">{{ user.pan[:5] }}XXXX{{ user.pan[-1:] }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Settings Column -->
+      <div style="display:flex; flex-direction:column; gap:0.75rem;">
+        <!-- Biometric Panel -->
+        <div class="panel" id="tour-biometrics">
+          <div class="panel-header">
+            <h3><i class="fas fa-fingerprint"></i> Biometric Authentication Factors</h3>
+            <span class="ph-meta">Multimodal Auth active</span>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid form-grid-2">
+              <!-- Fingerprint -->
+              <div style="border:1px solid var(--border); border-radius:8px; padding:1rem; background:rgba(0,0,0,0.01);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+                  <div style="width:36px; height:36px; border-radius:6px; background:rgba(16,185,129,.08); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+                    <i class="fas fa-fingerprint"></i>
+                  </div>
+                  <span class="badge {{ 'badge-green' if user.bio_enrolled else 'badge-gray' }}">{{ 'ACTIVE' if user.bio_enrolled else 'OFF' }}</span>
+                </div>
+                <div style="font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Fingerprint Scan</div>
+                <div style="font-size:0.72rem; color:var(--muted); margin-bottom:1rem; line-height:1.4;">Use high-precision minutiae scan for document signing.</div>
+                <button onclick="openEnrollment('fingerprint')" class="btn {{ 'btn-ghost' if user.bio_enrolled else 'btn-primary' }} btn-sm btn-block">
+                  {% if user.bio_enrolled %}Update Enrollment{% else %}Register Fingerprint{% endif %}
+                </button>
+              </div>
+
+              <!-- Face ID -->
+              <div style="border:1px solid var(--border); border-radius:8px; padding:1rem; background:rgba(0,0,0,0.01);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+                  <div style="width:36px; height:36px; border-radius:6px; background:rgba(59,130,246,.08); color:var(--secondary); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+                    <i class="fas fa-user-shield"></i>
+                  </div>
+                  <span class="badge {{ 'badge-green' if user.face_enrolled else 'badge-gray' }}">{{ 'ACTIVE' if user.face_enrolled else 'OFF' }}</span>
+                </div>
+                <div style="font-weight:700; font-size:0.85rem; margin-bottom:0.25rem;">Face ID Mesh</div>
+                <div style="font-size:0.72rem; color:var(--muted); margin-bottom:1rem; line-height:1.4;">Enable geometric facial recognition for login MFA.</div>
+                <button onclick="openEnrollment('face')" class="btn {{ 'btn-ghost' if user.face_enrolled else 'btn-primary' }} btn-sm btn-block">
+                  {% if user.face_enrolled %}Update Mesh{% else %}Enroll Face ID{% endif %}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification & Privacy -->
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-bell"></i> Preferences &amp; Connectivity</h3></div>
+          <div class="panel-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0; border-bottom:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600; font-size:0.82rem;">E-mail Security Alerts</div>
+                <div style="font-size:0.7rem; color:var(--muted);">Notify me for all new sessions and attempts</div>
+              </div>
+              <div style="width:32px; height:18px; background:var(--primary); border-radius:10px; position:relative; cursor:pointer;"><div style="width:14px; height:14px; background:white; border-radius:50%; position:absolute; right:2px; top:2px;"></div></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0;">
+              <div>
+                <div style="font-weight:600; font-size:0.82rem;">Ledger Transparency</div>
+                <div style="font-size:0.7rem; color:var(--muted);">Allow others to see my basic profile info on audit</div>
+              </div>
+              <div style="width:32px; height:18px; background:var(--primary); border-radius:10px; position:relative; cursor:pointer;"><div style="width:14px; height:14px; background:white; border-radius:50%; position:absolute; right:2px; top:2px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ RIGHT SIDEBAR ══ -->
+  <aside class="sidebar-r">
+    <div class="panel" style="margin-bottom:0.75rem;">
+      <div class="panel-header"><h3><i class="fas fa-history"></i> Security Logs</h3></div>
+      <div style="padding:0.55rem;">
+        <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem; padding-bottom:0.5rem; border-bottom:1px solid var(--border);">
+          <div class="status-dot s-green" style="margin-top:3px;"></div>
+          <div>
+            <div style="font-size:0.7rem; font-weight:700;">Login Successful</div>
+            <div style="font-size:0.6rem; color:var(--muted);">Bangalore • Today, 3:34 PM</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem; padding-bottom:0.5rem; border-bottom:1px solid var(--border);">
+          <div class="status-dot s-amber" style="margin-top:3px;"></div>
+          <div>
+            <div style="font-size:0.7rem; font-weight:700;">Biometric Bound</div>
+            <div style="font-size:0.6rem; color:var(--muted);">Face Mesh Updated • Mar 28</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <div class="status-dot s-gray" style="margin-top:3px;"></div>
+          <div>
+            <div style="font-size:0.7rem; font-weight:700;">Device Authorized</div>
+            <div style="font-size:0.6rem; color:var(--muted);">Windows PC • Mar 27</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:rgba(16,185,129,.06); border:1px dashed var(--primary); border-radius:7px; padding:0.6rem; text-align:center;">
+      <div style="font-size:0.7rem; font-weight:700; color:var(--primary);">IDENTITY FULLY SECURED</div>
+      <div style="font-size:0.62rem; color:var(--muted); margin-top:0.15rem;">Multi-Factor Auth Compliant</div>
+    </div>
+  </aside>
+</div>
+
+<!-- ══ Enrollment Modal ══ -->
+<div id="enrollment-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:2000; align-items:center; justify-content:center; backdrop-filter:blur(2px);">
+  <div class="panel animate-fade" style="width:320px; padding:1.25rem; text-align:center;">
+    <h3 id="enroll-title" style="margin-bottom:0.5rem; font-size:0.95rem;">Enroll Biometric</h3>
+    <div class="scanner-ring" id="enroll-ring" style="width:140px; height:140px; margin:1rem auto; border:3px solid var(--primary);">
+        <video id="enroll-video" autoplay playsinline></video>
+        <div id="enroll-scan-line" class="scan-line"></div>
+        <i class="fas fa-fingerprint scan-icon" style="font-size:2.5rem; opacity:0.15;"></i>
+    </div>
+    <div id="enroll-status" style="font-size:0.75rem; color:var(--muted); margin:0.75rem 0; min-height:1.2rem;">Align your feature within the scanner</div>
+    <button id="capture-btn" class="btn btn-primary btn-block" style="padding:0.55rem; font-size:0.9rem;">
+      <i class="fas fa-camera"></i> Capture &amp; Secure
+    </button>
+    <button onclick="closeEnrollment()" class="btn btn-ghost btn-sm btn-block" style="margin-top:0.4rem;">Cancel</button>
+    <canvas id="enroll-canvas" style="display:none;"></canvas>
+  </div>
+</div>
+
+<script>
+let enrollStream = null;
+let currentEnrollType = '';
+
+async function openEnrollment(type) {
+    currentEnrollType = type;
+    const modal = document.getElementById('enrollment-modal');
+    const video = document.getElementById('enroll-video');
+    const title = document.getElementById('enroll-title');
+    
+    title.innerText = type === 'face' ? 'Enroll Face ID Identity' : 'Enroll Fingerprint Scan';
+    modal.style.display = 'flex';
+    document.getElementById('enroll-ring').classList.remove('scanning');
+    
+    try {
+        enrollStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = enrollStream;
+    } catch (err) {
+        alert("Camera access is required for biometric enrollment.");
+        closeEnrollment();
+    }
+}
+
+function closeEnrollment() {
+    if (enrollStream) {
+        enrollStream.getTracks().forEach(track => track.stop());
+    }
+    document.getElementById('enrollment-modal').style.display = 'none';
+}
+
+document.getElementById('capture-btn').onclick = async function() {
+    const video = document.getElementById('enroll-video');
+    const canvas = document.getElementById('enroll-canvas');
+    const status = document.getElementById('enroll-status');
+    const ring = document.getElementById('enroll-ring');
+    
+    ring.classList.add('scanning');
+    status.innerText = "EXTRACTING BIOMETRIC HASH...";
+    this.disabled = true;
+    
+    setTimeout(async () => {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        if (enrollStream) enrollStream.getTracks().forEach(t => t.stop());
+        
+        try {
+            const resp = await fetch('/enroll_biometric', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ image: dataUrl, type: currentEnrollType })
+            });
+            const res = await resp.json();
+            if(res.status === 'success') {
+                status.innerHTML = `<span style="color:var(--primary)">${res.message}</span>`;
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                status.innerHTML = `<span style="color:var(--danger)">${res.message}</span>`;
+                this.disabled = false;
+                ring.classList.remove('scanning');
+            }
+        } catch(e) {
+            status.innerText = "Connection lost to L-Chain gateway.";
+            this.disabled = false;
+        }
+    }, 2000);
+};
+</script>
+{% endblock %}

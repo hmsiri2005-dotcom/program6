@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-shell animate-fade">
+
+  <!-- ══ LEFT SIDEBAR ══ -->
+  <aside class="sidebar-l">
+    <span class="sb-section-title">Audit Pipeline</span>
+    <div class="sb-item active">
+      <div class="sb-num">6</div>
+      <div class="sb-text">
+        <div class="sb-name">Ledger Lookup</div>
+        <div class="sb-sub">PID / Survey / Location</div>
+      </div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-num">7</div>
+      <div class="sb-text">
+        <div class="sb-name">Doc Hash Audit</div>
+        <div class="sb-sub">SHA-256 Verification</div>
+      </div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-num">11</div>
+      <div class="sb-text">
+        <div class="sb-name">Mutation History</div>
+        <div class="sb-sub">Ownership Chain</div>
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="pulse-block">
+      <div class="pb-title">NETWORK STATUS <div class="pulse-dot-anim"></div>
+      </div>
+      <div class="pb-val">LIVE</div>
+      <div class="pb-sub">L-Chain Decentralized</div>
+      <div class="pb-row">
+        <div class="pb-cell">
+          <div class="pbc-l">TLS</div>
+          <div class="pbc-v">v1.3</div>
+        </div>
+        <div class="pb-cell">
+          <div class="pbc-l">Hash</div>
+          <div class="pbc-v">SHA-256</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+    <span class="sb-section-title">Trust Legend</span>
+    <div style="padding:0 0.75rem;">
+      <div class="sb-legend-item"><span class="sb-dot" style="background:var(--primary);"></span> Verified — Trust ≥ 90%
+      </div>
+      <div class="sb-legend-item"><span class="sb-dot" style="background:var(--accent);"></span> Monitored — Risk 10–40
+      </div>
+      <div class="sb-legend-item"><span class="sb-dot" style="background:var(--danger);"></span> Flagged — Risk > 40
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN COLUMN ══ -->
+  <main class="main-col">
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+      <div>
+        <div style="font-size:1.1rem; font-weight:800; font-family:'Outfit',sans-serif;">Public Audit Console</div>
+        <div style="font-size:0.72rem; color:var(--muted);">Verify ownership history &amp; document authenticity on
+          L-Chain · No login required</div>
+      </div>
+      <span class="badge badge-green" style="font-size:0.7rem; padding:0.25rem 0.75rem;"><i class="fas fa-globe"></i>
+        Public Access</span>
+    </div>
+
+    <!-- Search Panel -->
+    <div class="panel" id="tour-search-type" style="margin-bottom:0.75rem;">
+      <div class="panel-header">
+        <h3><i class="fas fa-search"></i> Multi-Criteria Ledger Lookup</h3>
+        <span class="ph-meta">Step 6 — Real-time Query</span>
+      </div>
+      <div class="panel-body">
+        <form action="{{ url_for('verify_property') }}" method="POST">
+          <div class="form-grid form-grid-3">
+            <div>
+              <label class="field-label">Search By</label>
+              <select name="search_type" class="form-control">
+                <option value="id">Property ID (PID)</option>
+                <option value="survey">Survey Number</option>
+                <option value="location">Geographic Location</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Trust Level Filter</label>
+              <select name="min_risk" class="form-control">
+                <option value="0">All Records (Unfiltered)</option>
+                <option value="1">High Trust Only (Risk &lt;10)</option>
+                <option value="40" id="tour-risk-slider">Suspicious / Flagged Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Search Query</label>
+              <div style="display:flex; gap:0.4rem;">
+                <input type="text" name="property_id" class="form-control" placeholder="PID-XXXXX / 123/4-A / Bangalore"
+                  required>
+                <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap; padding:0.38rem 1rem;">
+                  <i class="fas fa-bolt"></i> Run Query
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Results Area -->
+    {% if result %}
+    <div class="panel animate-fade"
+      style="border-left:3px solid {{ 'var(--danger)' if result.risk > 40 else 'var(--primary)' }}; margin-bottom:0.75rem;">
+      <div class="panel-header">
+        <h3>
+          <i class="fas fa-check-circle"
+            style="color:{{ 'var(--danger)' if result.risk > 40 else 'var(--primary)' }};"></i>
+          {% if result.risk > 40 %}Risk Flagged{% else %}Verified{% endif %} — PID: {{ result.property_id }}
+        </h3>
+        <a href="{{ url_for('view_certificate', property_id=result.property_id) }}" class="btn btn-primary btn-sm">
+          <i class="fas fa-certificate"></i> Certificate
+        </a>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid form-grid-3" style="gap:0.6rem; margin-bottom:0.6rem;">
+          <div class="rs-mini-cell">
+            <div class="rmc-l">Current Owner</div>
+            <div style="font-size:0.9rem; font-weight:800; color:var(--text);">{{ result.owner }}</div>
+          </div>
+          <div class="rs-mini-cell">
+            <div class="rmc-l">Survey Number</div>
+            <div style="font-size:0.9rem; font-weight:800; font-family:monospace;">{{ result.survey }}</div>
+          </div>
+          <div class="rs-mini-cell">
+            <div class="rmc-l">Risk Score</div>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.15rem;">
+              <div class="prog-bar" style="flex:1;">
+                <div class="prog-fill {{ 'red' if result.risk > 40 else '' }}"
+                  style="width:{{ [result.risk, 100]|min }}%;"></div>
+              </div>
+              <span
+                style="font-size:0.8rem; font-weight:800; color:{{ 'var(--danger)' if result.risk > 40 else 'var(--primary)' }};">{{
+                result.risk }}%</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid form-grid-3" style="gap:0.6rem;">
+          <div>
+            <div class="label-upper">Gov Record (RTC)</div>
+            <div style="font-size:0.82rem; font-weight:600; color:var(--primary);">{{ result.rtc }}</div>
+          </div>
+          <div>
+            <div class="label-upper">Encumbrance (EC)</div>
+            <div style="font-size:0.82rem; font-weight:600; color:var(--primary);">{{ result.ec }}</div>
+          </div>
+          <div>
+            <div class="label-upper">Block Hash</div>
+            <div class="mono" style="font-size:0.72rem; color:var(--muted);">{{ result.hash[:20] if result.hash else
+              'N/A' }}…</div>
+          </div>
+        </div>
+        {% if result.risk > 40 %}
+        <div class="alert-strip red" style="margin-top:0.75rem;">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>
+            <div class="as-title">HIGH RISK — Audit Alert</div>
+            <div class="as-sub">Abnormal mutation frequency or identity overlap detected. Legal counsel advised.</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Ownership Chain Timeline -->
+    {% if history|length > 1 %}
+    <div class="panel" id="tour-history">
+      <div class="panel-header">
+        <h3><i class="fas fa-history" style="color:var(--secondary);"></i> Property Mutation History</h3>
+        <span class="ph-meta">{{ history|length }} ownership records</span>
+      </div>
+      <div
+        style="padding:0.75rem; display:flex; flex-direction:column; gap:0; border-left:2px dashed var(--border); margin:0 0.75rem 0.75rem 1.2rem; position:relative;">
+        {% for entry in history|reverse %}
+        <div style="position:relative; padding-bottom:0.85rem; {% if loop.last %}padding-bottom:0;{% endif %}">
+          <div
+            style="position:absolute; left:-1.35rem; top:3px; width:10px; height:10px; border-radius:50%; background:{{ 'var(--primary)' if loop.first else 'var(--border)' }}; border:2px solid {{ 'var(--primary)' if loop.first else '#cbd5e1' }};">
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <div style="font-size:0.82rem; font-weight:700; color:var(--text);">{{ entry.owner }}</div>
+              <div style="font-size:0.7rem; color:var(--muted);">{{ entry.status }}</div>
+            </div>
+            <div style="font-size:0.68rem; color:var(--muted); white-space:nowrap;">{{ entry.timestamp }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% elif request.method == 'POST' %}
+    <div class="panel" style="border-top:3px solid var(--danger); text-align:center; padding:2.5rem;">
+      <i class="fas fa-exclamation-triangle"
+        style="font-size:2rem; color:var(--danger); opacity:0.3; display:block; margin-bottom:0.75rem;"></i>
+      <div style="font-weight:800; font-size:1rem; color:var(--danger);">Asset Not Found</div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:0.35rem;">No verified record matches your query in
+        the L-Chain ledger.</div>
+    </div>
+    {% else %}
+    <div class="panel" style="text-align:center; padding:3rem; border:2px dashed var(--border);">
+      <i class="fas fa-database"
+        style="font-size:2rem; color:var(--primary); opacity:0.1; display:block; margin-bottom:0.75rem;"></i>
+      <div style="font-weight:800; font-size:1rem; color:var(--text);">Chain Discovery</div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:0.35rem;">Execute a query above to pull cryptographic
+        records from the decentralized ledger.</div>
+    </div>
+    {% endif %}
+  </main>
+
+  <!-- ══ RIGHT SIDEBAR ══ -->
+  <aside class="sidebar-r">
+
+
+    <!-- Chain Stats -->
+    <div class="panel" style="margin-bottom:0.75rem;">
+      <div class="panel-header">
+        <h3><i class="fas fa-cubes"></i> Chain Stats</h3>
+      </div>
+      <div style="padding:0.5rem;">
+        <div class="rs-mini-grid">
+          <div class="rs-mini-cell">
+            <div class="rmc-l">Protocol</div>
+            <div style="font-size:0.8rem; font-weight:800;">PoA</div>
+          </div>
+          <div class="rs-mini-cell">
+            <div class="rmc-l">Finality</div>
+            <div style="font-size:0.8rem; font-weight:800;">1 Block</div>
+          </div>
+          <div class="rs-mini-cell">
+            <div class="rmc-l">Algo</div>
+            <div style="font-size:0.8rem; font-weight:800;">SHA-256</div>
+          </div>
+          <div class="rs-mini-cell">
+            <div class="rmc-l">Public</div>
+            <div style="font-size:0.8rem; font-weight:800; color:var(--primary);">Yes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </aside>
+</div>
+{% endblock %}

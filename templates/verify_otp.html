@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container animate-fade" style="max-width: 500px; margin-top: 5rem;">
+    <div class="glass" style="padding: 4rem; text-align: center; border-radius: 30px; border-bottom: 5px solid var(--primary);">
+        <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2.5rem; color: var(--primary); font-size: 2rem;">
+            <i class="fas fa-sms"></i>
+        </div>
+        <h1 style="font-size: 2.2rem; color: var(--text-main); margin-bottom: 1rem;">2FA Verification</h1>
+        <p style="color: var(--text-dim); margin-bottom: 3rem;">We've sent a 6-digit cryptographic code to your registered mobile device. Please enter it below to authorize this session.</p>
+        
+        <form action="{{ url_for('verify_otp') }}" method="POST">
+            <div class="form-group" style="text-align: left; margin-bottom: 2rem;">
+                <label for="otp" style="font-size: 0.8rem; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Encryption Key (OTP)</label>
+                <input type="text" id="otp" name="otp" class="form-control" placeholder="000000" maxlength="6" required 
+                       style="text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: 12px; padding: 1.5rem; border-radius: 12px; border: 2px solid #e2e8f0; font-family: 'JetBrains Mono', monospace;">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+                Authorize Access <i class="fas fa-chevron-right" style="margin-left: 8px;"></i>
+            </button>
+            <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--text-dim);">
+                Didn't receive the code? Check <span style="font-family: monospace; color: var(--primary);">CODE_LOG.txt</span> in the workspace for simulated SMS output.
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

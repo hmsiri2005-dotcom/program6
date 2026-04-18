@@ -1,0 +1,7 @@
+flask
+flask-sqlalchemy
+flask-session
+pycryptodome
+opencv-python
+numpy
+mediapipe

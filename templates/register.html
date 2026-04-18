@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.reg-shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - var(--nav-h));
+}
+/* Left dark branding — matches login page exactly */
+.reg-brand {
+  background: #0f172a;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.reg-brand::before {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(16,185,129,.1) 0%, transparent 70%);
+  top: -120px; right: -80px;
+}
+.reg-brand::after {
+  content: '';
+  position: absolute;
+  width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,.07) 0%, transparent 70%);
+  bottom: -60px; left: -60px;
+}
+.brand-logo { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 2.5rem; }
+.brand-logo i { font-size: 1.3rem; color: var(--primary); }
+.brand-logo span { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800; color: white; }
+.reg-brand h2 { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; color: white; line-height: 1.2; margin-bottom: 0.75rem; }
+.reg-brand h2 span { color: var(--primary); }
+.reg-brand p { font-size: 0.83rem; color: rgba(255,255,255,.4); line-height: 1.65; max-width: 320px; margin-bottom: 2rem; }
+.reg-steps { display: flex; flex-direction: column; gap: 0.85rem; position: relative; z-index: 1; }
+.rs-step { display: flex; align-items: center; gap: 0.75rem; }
+.rs-num { width: 28px; height: 28px; border-radius: 50%; background: rgba(16,185,129,.15); border: 1.5px solid var(--primary); color: var(--primary); font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rs-num.done { background: var(--primary); color: white; border-color: var(--primary); }
+.rs-text .rt-title { font-size: 0.82rem; font-weight: 700; color: white; }
+.rs-text .rt-sub { font-size: 0.68rem; color: rgba(255,255,255,.35); }
+
+/* Right form panel */
+.reg-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 2rem;
+}
+.reg-form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 440px;
+}
+.rfc-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.18); color: var(--primary); border-radius: 20px; padding: 0.22rem 0.7rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 0.85rem; }
+.rfc-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--text); margin-bottom: 0.2rem; }
+.rfc-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 1.25rem; }
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
+.input-group { margin-bottom: 0.65rem; }
+.input-group label { display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 0.28rem; }
+</style>
+
+<div class="reg-shell animate-fade">
+  <!-- Left Branding -->
+  <div class="reg-brand">
+    <div class="brand-logo">
+      <i class="fas fa-cubes"></i><span>L-Chain</span>
+    </div>
+    <h2>Register Your<br><span>Chain Identity</span></h2>
+    <p>Create a KYC-verified blockchain identity linked to your Aadhaar, PAN, and biometric signature for tamper-proof land registration.</p>
+
+    <div class="reg-steps">
+      <div class="rs-step">
+        <div class="rs-num {{ 'done' if step and step >= 1 else '' }}">
+          {% if step and step >= 2 %}<i class="fas fa-check" style="font-size:.6rem;"></i>{% else %}1{% endif %}
+        </div>
+        <div class="rs-text">
+          <div class="rt-title">KYC Identity Binding</div>
+          <div class="rt-sub">Name, Email, Aadhaar, PAN, Mobile</div>
+        </div>
+      </div>
+      <div class="rs-step">
+        <div class="rs-num {{ 'done' if step and step >= 2 else '' }}">
+          {% if step and step >= 3 %}<i class="fas fa-check" style="font-size:.6rem;"></i>{% else %}2{% endif %}
+        </div>
+        <div class="rs-text">
+          <div class="rt-title">OTP Verification</div>
+          <div class="rt-sub">6-digit code to your registered device</div>
+        </div>
+      </div>
+      <div class="rs-step">
+        <div class="rs-num {{ 'done' if step and step >= 3 else '' }}">3</div>
+        <div class="rs-text">
+          <div class="rt-title">Biometric Enrollment</div>
+          <div class="rt-sub">Face scan → geometric mesh signature</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Form -->
+  <div class="reg-form-panel">
+    <div class="reg-form-card">
+
+      {% if step == 2 %}
+      <!-- ── STEP 2: OTP ── -->
+      <div class="rfc-badge"><i class="fas fa-sms"></i> Step 2 of 3 — OTP</div>
+      <div class="rfc-title">Phone Verification</div>
+      <p class="rfc-sub">Enter the 6-digit code sent to your registered mobile number.</p>
+      <div style="text-align:center; margin-bottom:1.25rem;">
+        <div style="width:52px; height:52px; border-radius:50%; background:rgba(16,185,129,.08); border:2px solid rgba(16,185,129,.2); margin:0 auto 0.6rem; display:flex; align-items:center; justify-content:center;">
+          <i class="fas fa-sms" style="font-size:1.3rem; color:var(--primary);"></i>
+        </div>
+        <div style="font-size:0.78rem; color:var(--muted);">Check your phone for the OTP</div>
+      </div>
+      <form action="{{ url_for('register') }}" method="POST">
+        <input type="hidden" name="action" value="verify_otp">
+        <input type="hidden" name="email" value="{{ email }}">
+        <div class="input-group" style="margin-bottom:1.25rem;">
+          <label>6-Digit OTP Code</label>
+          <input type="text" name="otp" class="form-control" placeholder="• • • • • •" required
+                 style="text-align:center; font-size:1.4rem; font-family:monospace; letter-spacing:0.6rem; padding:0.65rem;">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="padding:0.55rem; font-size:0.9rem;">
+          <i class="fas fa-check-circle"></i> Verify &amp; Continue
+        </button>
+      </form>
+      <div style="text-align:center; margin-top:0.85rem;">
+        <a href="{{ url_for('register') }}" style="font-size:0.75rem; color:var(--muted);">Didn't receive code? Resend</a>
+      </div>
+
+      {% elif step == 3 %}
+      <!-- ── STEP 3: Biometric ── -->
+      <div class="rfc-badge"><i class="fas fa-fingerprint"></i> Step 3 of 3 — Biometric</div>
+      <div class="rfc-title">Biometric Enrollment</div>
+      <p class="rfc-sub">Align your face in the ring. Your geometric mesh will be bound to your chain identity.</p>
+      <div style="text-align:center;">
+        <div class="scanner-ring scanning" id="reg-ring" style="width:130px; height:130px; margin:0.75rem auto;">
+          <video id="reg-video" autoplay playsinline></video>
+          <i class="fas fa-user-shield scan-icon" id="reg-icon"></i>
+          <div class="scan-line"></div>
+        </div>
+        <div id="reg-status" style="font-size:0.78rem; color:var(--muted); margin:0.6rem 0;">Align your face in the ring</div>
+        <form id="reg-bio-form" action="{{ url_for('register') }}" method="POST">
+          <input type="hidden" name="action" value="biometric_enroll">
+          <input type="hidden" name="email" value="{{ email }}">
+          <input type="hidden" name="bio_image" id="reg-bio-image">
+          <button type="button" onclick="startRegistrationScan()" id="scan-btn" class="btn btn-primary btn-block" style="padding:0.55rem; font-size:0.9rem;">
+            <i class="fas fa-camera"></i> Capture &amp; Finalize
+          </button>
+        </form>
+      </div>
+      <canvas id="reg-canvas" style="display:none;"></canvas>
+      <script>
+      let regStream=null;
+      (async function(){ try { regStream=await navigator.mediaDevices.getUserMedia({video:true}); document.getElementById('reg-video').srcObject=regStream; } catch(e){ alert('Camera required for biometric enrollment.'); }})();
+      function startRegistrationScan(){
+        const btn=document.getElementById('scan-btn'), st=document.getElementById('reg-status');
+        btn.disabled=true; st.innerText='Extracting geometric mesh…';
+        setTimeout(()=>{
+          const v=document.getElementById('reg-video'), c=document.getElementById('reg-canvas');
+          c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0);
+          document.getElementById('reg-bio-image').value=c.toDataURL('image/jpeg');
+          if(regStream) regStream.getTracks().forEach(t=>t.stop());
+          document.getElementById('reg-bio-form').submit();
+        },2500);
+      }
+      </script>
+
+      {% else %}
+      <!-- ── STEP 1: Registration Form ── -->
+      <div class="rfc-badge"><i class="fas fa-id-card"></i> Step 1 of 3 — KYC</div>
+      <div class="rfc-title">Create Chain Identity</div>
+      <p class="rfc-sub">All fields are required for Aadhaar-linked blockchain registration.</p>
+      <form action="{{ url_for('register') }}" method="POST">
+        <input type="hidden" name="action" value="send_otp">
+        <div class="input-row">
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="role">Account Role</label>
+            <select name="role" id="role" class="form-control" required>
+              <option value="seller">Seller / Owner</option>
+              <option value="buyer">Buyer / Investor</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" name="email" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="input-row">
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="aadhaar"><i class="fas fa-id-card" style="color:var(--primary); margin-right:3px;"></i> Aadhaar</label>
+            <input type="text" id="aadhaar" name="aadhaar" class="form-control" placeholder="12-digit UID" pattern="[0-9]{12}" required>
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="pan"><i class="fas fa-address-card" style="color:var(--secondary); margin-right:3px;"></i> PAN</label>
+            <input type="text" id="pan" name="pan" class="form-control" placeholder="ABCDE1234F" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" required>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="phone"><i class="fas fa-mobile-alt" style="margin-right:3px;"></i> Mobile</label>
+            <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 98765 43210" required>
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="reg-pass">Password</label>
+            <input type="password" id="reg-pass" name="password" class="form-control" placeholder="••••••••" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.75rem; padding:0.55rem; font-size:0.9rem;">
+          <i class="fas fa-paper-plane"></i> Send OTP &amp; Continue
+        </button>
+      </form>
+      {% endif %}
+
+      <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.78rem; color:var(--muted);">Already registered?</span>
+        <a href="{{ url_for('login') }}" style="font-size:0.78rem; color:var(--primary); font-weight:700; text-decoration:none;">Sign In →</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
