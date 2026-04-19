@@ -1,18 +1,4 @@
-import os
-from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
-from flask_sqlalchemy import SQLAlchemy
-from werkzeug.utils import secure_filename
-from blockchain_logic import LandBlockchain, EnhancedBlock
-from biometric_processor import BiometricProcessor
 
-app = Flask(__name__)
-bio_processor = BiometricProcessor()
-app.secret_key = 'super_secret_land_key'
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
-app.config['ALLOWED_EXTENSIONS'] = {'pdf', 'png', 'jpg', 'jpeg'}
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///lchain_v2.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 
